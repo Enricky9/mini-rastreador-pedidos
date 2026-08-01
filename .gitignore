@@ -5,3 +5,9 @@ target/
 *.sqlite
 *.sqlite3
 .env
+*.log
+node_modules/
+dist/
+*.tsbuildinfo
+.env.local
+.env.*.local
