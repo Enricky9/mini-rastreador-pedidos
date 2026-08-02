@@ -42,6 +42,22 @@ O frontend roda em:
 http://localhost:5173
 ```
 
+## Documentação da API
+
+A API possui documentação interativa com Swagger UI:
+
+```text
+http://localhost:8080/swagger-ui.html
+```
+
+O JSON OpenAPI fica em:
+
+```text
+http://localhost:8080/v3/api-docs
+```
+
+Veja o guia de uso em [docs/api.md](docs/api.md).
+
 ## Testes
 
 API:

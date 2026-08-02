@@ -66,6 +66,22 @@ Windows:
 mvnw.cmd test
 ```
 
+## Documentação OpenAPI/Swagger
+
+Com a API em execução, acesse o Swagger UI em:
+
+```text
+http://localhost:8080/swagger-ui.html
+```
+
+O JSON OpenAPI fica em:
+
+```text
+http://localhost:8080/v3/api-docs
+```
+
+Para testar endpoints autenticados no Swagger, faça login em `POST /api/auth/login`, copie o campo `token`, clique em `Authorize` e informe apenas o token JWT. O Swagger envia o header `Authorization: Bearer <token>`.
+
 ## Configuração do banco
 
 O ambiente local usa SQLite:
@@ -231,4 +247,3 @@ Erros de validação incluem `fields`.
 - Refresh token.
 - Controle de acesso por dono do pedido, caso o produto exija isolamento por usuário.
 - Migrações com Flyway ou Liquibase.
-- Documentação OpenAPI/Swagger.

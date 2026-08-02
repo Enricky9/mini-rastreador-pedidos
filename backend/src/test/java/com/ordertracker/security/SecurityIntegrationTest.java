@@ -47,6 +47,15 @@ class SecurityIntegrationTest {
     }
 
     @Test
+    void shouldAllowSwaggerAndOpenApiWithoutToken() throws Exception {
+        mockMvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/swagger-ui.html"))
+                .andExpect(status().is3xxRedirection());
+    }
+
+    @Test
     void shouldRejectOrdersEndpointWithInvalidToken() throws Exception {
         mockMvc.perform(get("/api/orders")
                         .header("Authorization", "Bearer token-invalido"))
