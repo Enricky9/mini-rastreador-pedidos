@@ -73,6 +73,8 @@ public class OrderController {
             @ApiResponse(responseCode = "400", description = "Dados invalidos",
                     content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "401", description = "JWT ausente, expirado ou invalido",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "403", description = "Usuario autenticado sem permissao",
                     content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     public OrderResponse create(@Valid @RequestBody CreateOrderRequest request, Authentication authentication) {
@@ -85,6 +87,8 @@ public class OrderController {
             @ApiResponse(responseCode = "200", description = "Pedidos encontrados",
                     content = @Content(array = @ArraySchema(schema = @Schema(implementation = OrderResponse.class)))),
             @ApiResponse(responseCode = "401", description = "JWT ausente, expirado ou invalido",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "403", description = "Usuario autenticado sem permissao",
                     content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     public List<OrderResponse> findAll() {
@@ -97,6 +101,8 @@ public class OrderController {
             @ApiResponse(responseCode = "200", description = "Pedido encontrado",
                     content = @Content(schema = @Schema(implementation = OrderResponse.class))),
             @ApiResponse(responseCode = "401", description = "JWT ausente, expirado ou invalido",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "403", description = "Usuario autenticado sem permissao",
                     content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Pedido nao encontrado",
                     content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
@@ -124,6 +130,8 @@ public class OrderController {
             @ApiResponse(responseCode = "400", description = "Status invalido, corpo invalido ou transicao nao permitida",
                     content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "401", description = "JWT ausente, expirado ou invalido",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "403", description = "Usuario autenticado sem permissao",
                     content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Pedido nao encontrado",
                     content = @Content(schema = @Schema(implementation = ErrorResponse.class)))

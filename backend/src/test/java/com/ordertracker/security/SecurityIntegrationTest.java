@@ -12,6 +12,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -43,7 +44,30 @@ class SecurityIntegrationTest {
     void shouldRejectOrdersEndpointWithoutToken() throws Exception {
         mockMvc.perform(get("/api/orders"))
                 .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.error").value("Unauthorized"))
                 .andExpect(jsonPath("$.message").value("Autenticação obrigatória"));
+    }
+
+    @Test
+    void shouldRejectCreateOrderWithoutToken() throws Exception {
+        mockMvc.perform(post("/api/orders")
+                        .contentType("application/json")
+                        .content("""
+                                {
+                                  "customer": "Maria Oliveira",
+                                  "items": [
+                                    {
+                                      "name": "Hambúrguer",
+                                      "quantity": 2
+                                    }
+                                  ],
+                                  "deliveryAddress": "Rua das Flores, 100 - São Paulo/SP"
+                                }
+                                """))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.path").value("/api/orders"));
     }
 
     @Test
@@ -60,7 +84,22 @@ class SecurityIntegrationTest {
         mockMvc.perform(get("/api/orders")
                         .header("Authorization", "Bearer token-invalido"))
                 .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401))
                 .andExpect(jsonPath("$.message").value("Token inválido"));
+    }
+
+    @Test
+    void shouldRejectUpdateStatusWithoutToken() throws Exception {
+        mockMvc.perform(patch("/api/orders/{id}/status", 1)
+                        .contentType("application/json")
+                        .content("""
+                                {
+                                  "status": "EM_PREPARO"
+                                }
+                                """))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.path").value("/api/orders/1/status"));
     }
 
     @Test
