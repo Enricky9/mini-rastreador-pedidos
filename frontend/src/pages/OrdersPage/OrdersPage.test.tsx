@@ -8,9 +8,11 @@ import { TOKEN_STORAGE_KEY } from '../../utils/authStorage';
 import type { Order } from '../../types/order';
 
 const listOrdersMock = vi.fn();
+const getOrderMock = vi.fn();
 const updateStatusMock = vi.fn();
 
 vi.mock('../../api/ordersApi', () => ({
+  getOrder: (id: number) => getOrderMock(id),
   listOrders: () => listOrdersMock(),
   updateOrderStatus: (id: number, status: string) => updateStatusMock(id, status),
 }));
@@ -44,6 +46,7 @@ describe('OrdersPage', () => {
   beforeEach(() => {
     localStorage.clear();
     listOrdersMock.mockReset();
+    getOrderMock.mockReset();
     updateStatusMock.mockReset();
   });
 
@@ -94,5 +97,86 @@ describe('OrdersPage', () => {
     expect(screen.getByText('Cancelado')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Em preparo' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Saiu para entrega' })).not.toBeInTheDocument();
+  });
+
+  it('pesquisa um ID valido', async () => {
+    listOrdersMock.mockResolvedValue([baseOrder]);
+    getOrderMock.mockResolvedValue(baseOrder);
+    renderOrders();
+
+    await screen.findByText('Maria Oliveira');
+    await userEvent.type(screen.getByLabelText('Buscar pedido por ID'), '1');
+    await userEvent.click(screen.getByRole('button', { name: 'Buscar' }));
+
+    await waitFor(() => expect(getOrderMock).toHaveBeenCalledWith(1));
+  });
+
+  it('nao pesquisa ID invalido', async () => {
+    listOrdersMock.mockResolvedValue([baseOrder]);
+    renderOrders();
+
+    await screen.findByText('Maria Oliveira');
+    await userEvent.type(screen.getByLabelText('Buscar pedido por ID'), '0');
+    await userEvent.click(screen.getByRole('button', { name: 'Buscar' }));
+
+    expect(await screen.findByText('Informe um ID inteiro positivo.')).toBeInTheDocument();
+    expect(getOrderMock).not.toHaveBeenCalled();
+  });
+
+  it('mostra pedido encontrado sem remover a listagem', async () => {
+    const searchedOrder = { ...baseOrder, id: 2, customer: 'Joao Santos' };
+    listOrdersMock.mockResolvedValue([baseOrder]);
+    getOrderMock.mockResolvedValue(searchedOrder);
+    renderOrders();
+
+    await screen.findByText('Maria Oliveira');
+    await userEvent.type(screen.getByLabelText('Buscar pedido por ID'), '2');
+    await userEvent.click(screen.getByRole('button', { name: 'Buscar' }));
+
+    expect(await screen.findByText('Resultado da busca')).toBeInTheDocument();
+    expect(screen.getByText('Joao Santos')).toBeInTheDocument();
+    expect(screen.getByText('Maria Oliveira')).toBeInTheDocument();
+  });
+
+  it('exibe mensagem amigavel quando pedido nao e encontrado', async () => {
+    listOrdersMock.mockResolvedValue([baseOrder]);
+    getOrderMock.mockRejectedValue({ response: { status: 404, data: { message: 'Not found' } } });
+    renderOrders();
+
+    await screen.findByText('Maria Oliveira');
+    await userEvent.type(screen.getByLabelText('Buscar pedido por ID'), '99');
+    await userEvent.click(screen.getByRole('button', { name: 'Buscar' }));
+
+    expect(await screen.findByText('Nao encontramos nenhum pedido com esse ID.')).toBeInTheDocument();
+  });
+
+  it('limpa a pesquisa', async () => {
+    const searchedOrder = { ...baseOrder, id: 2, customer: 'Joao Santos' };
+    listOrdersMock.mockResolvedValue([baseOrder]);
+    getOrderMock.mockResolvedValue(searchedOrder);
+    renderOrders();
+
+    const input = await screen.findByLabelText('Buscar pedido por ID');
+    await userEvent.type(input, '2');
+    await userEvent.click(screen.getByRole('button', { name: 'Buscar' }));
+    expect(await screen.findByText('Joao Santos')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Limpar' }));
+
+    expect(input).toHaveValue('');
+    expect(screen.queryByText('Joao Santos')).not.toBeInTheDocument();
+    expect(screen.getByText('Maria Oliveira')).toBeInTheDocument();
+  });
+
+  it('exibe erro de conexao ao falhar na API', async () => {
+    listOrdersMock.mockResolvedValue([baseOrder]);
+    getOrderMock.mockRejectedValue(new Error('Network Error'));
+    renderOrders();
+
+    await screen.findByText('Maria Oliveira');
+    await userEvent.type(screen.getByLabelText('Buscar pedido por ID'), '1');
+    await userEvent.click(screen.getByRole('button', { name: 'Buscar' }));
+
+    expect(await screen.findByText('Nao foi possivel conectar com a API. Tente novamente.')).toBeInTheDocument();
   });
 });
