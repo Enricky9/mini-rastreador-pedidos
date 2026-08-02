@@ -1,5 +1,10 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import MuiLink from '@mui/material/Link';
+import Paper from '@mui/material/Paper';
+import Typography from '@mui/material/Typography';
 import { Button } from '../../components/Button/Button';
 import { Input } from '../../components/Input/Input';
 import { useAuth } from '../../hooks/useAuth';
@@ -34,12 +39,29 @@ export function LoginPage() {
   }
 
   return (
-    <main className="auth-page">
-      <section className="auth-panel" aria-labelledby="login-title">
-        <h1 id="login-title">Entrar</h1>
-        <p className="muted">Acesse o rastreador para acompanhar os pedidos.</p>
-        {successMessage ? <div className="alert success">{successMessage}</div> : null}
-        {apiError ? <div className="alert error">{apiError}</div> : null}
+    <Box component="main" sx={{ minHeight: '100vh', display: 'grid', placeItems: 'center', p: 3 }}>
+      <Paper
+        component="section"
+        aria-labelledby="login-title"
+        variant="outlined"
+        sx={{ width: 'min(100%, 430px)', p: { xs: 3, sm: 4 }, boxShadow: '0 16px 40px rgba(23, 32, 42, 0.08)' }}
+      >
+        <Typography id="login-title" variant="h1" component="h1" sx={{ mb: 1 }}>
+          Entrar
+        </Typography>
+        <Typography color="text.secondary" sx={{ mb: 2 }}>
+          Acesse o rastreador para acompanhar os pedidos.
+        </Typography>
+        {successMessage ? (
+          <Alert severity="success" sx={{ mb: 2 }}>
+            {successMessage}
+          </Alert>
+        ) : null}
+        {apiError ? (
+          <Alert severity="error" sx={{ mb: 2 }}>
+            {apiError}
+          </Alert>
+        ) : null}
         <form onSubmit={handleSubmit(onSubmit)} noValidate>
           <Input
             label="E-mail"
@@ -62,10 +84,13 @@ export function LoginPage() {
             Entrar
           </Button>
         </form>
-        <p className="auth-link">
-          Ainda nao tem conta? <Link to="/register">Cadastre-se</Link>
-        </p>
-      </section>
-    </main>
+        <Typography sx={{ mt: 2 }}>
+          Ainda nao tem conta?{' '}
+          <MuiLink component={Link} to="/register">
+            Cadastre-se
+          </MuiLink>
+        </Typography>
+      </Paper>
+    </Box>
   );
 }
