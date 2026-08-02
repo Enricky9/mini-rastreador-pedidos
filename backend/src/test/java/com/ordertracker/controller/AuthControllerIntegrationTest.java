@@ -126,6 +126,40 @@ class AuthControllerIntegrationTest {
                 .andExpect(jsonPath("$.message").value("Credenciais inválidas"));
     }
 
+    @Test
+    void shouldRejectRegisterWithInvalidData() throws Exception {
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType("application/json")
+                        .content("""
+                                {
+                                  "name": "",
+                                  "email": "email-invalido",
+                                  "password": "123"
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.error").value("Validation Error"))
+                .andExpect(jsonPath("$.path").value("/api/auth/register"))
+                .andExpect(jsonPath("$.fields.name").exists())
+                .andExpect(jsonPath("$.fields.email").exists())
+                .andExpect(jsonPath("$.fields.password").exists());
+    }
+
+    @Test
+    void shouldRejectLoginWithMalformedBody() throws Exception {
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType("application/json")
+                        .content("{"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.error").value("Bad Request"))
+                .andExpect(jsonPath("$.message").value("Corpo da requisição inválido"))
+                .andExpect(jsonPath("$.path").value("/api/auth/login"))
+                .andExpect(jsonPath("$.trace").doesNotExist())
+                .andExpect(jsonPath("$.exception").doesNotExist());
+    }
+
     private void register(String name, String email, String password) throws Exception {
         mockMvc.perform(post("/api/auth/register")
                         .contentType("application/json")

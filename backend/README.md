@@ -234,6 +234,18 @@ Erros seguem o formato:
 
 Erros de validação incluem `fields`.
 
+Status HTTP esperados:
+
+- `201 Created`: cadastro realizado ou pedido criado.
+- `200 OK`: login, consultas e atualização de status bem-sucedidos.
+- `400 Bad Request`: dados, corpo, status ou transição inválidos.
+- `401 Unauthorized`: credenciais inválidas, JWT ausente, expirado ou inválido.
+- `403 Forbidden`: reservado para usuários autenticados sem permissão em regras futuras.
+- `404 Not Found`: pedido inexistente.
+- `409 Conflict`: e-mail já cadastrado.
+
+A listagem de pedidos sem registros retorna `200 OK` com `[]`.
+
 ## Limitações
 
 - A listagem de pedidos não possui paginação.

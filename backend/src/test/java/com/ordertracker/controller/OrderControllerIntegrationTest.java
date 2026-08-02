@@ -18,6 +18,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -212,6 +213,57 @@ class OrderControllerIntegrationTest {
                                 """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Não é possível alterar pedido em estado final"));
+    }
+
+    @Test
+    void shouldRejectCreateOrderWithMalformedBody() throws Exception {
+        mockMvc.perform(post("/api/orders")
+                        .header("Authorization", bearerToken())
+                        .contentType("application/json")
+                        .content("{"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("Corpo da requisição inválido"))
+                .andExpect(jsonPath("$.path").value("/api/orders"));
+    }
+
+    @Test
+    void shouldReturnOkWithEmptyArrayWhenThereAreNoOrders() throws Exception {
+        mockMvc.perform(get("/api/orders")
+                        .header("Authorization", bearerToken()))
+                .andExpect(status().isOk())
+                .andExpect(content().json("[]"));
+    }
+
+    @Test
+    void shouldRejectInvalidStatusValue() throws Exception {
+        long orderId = createOrder("Maria Oliveira");
+
+        mockMvc.perform(patch("/api/orders/{id}/status", orderId)
+                        .header("Authorization", bearerToken())
+                        .contentType("application/json")
+                        .content("""
+                                {
+                                  "status": "DESCONHECIDO"
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Status informado é inválido"));
+    }
+
+    @Test
+    void shouldReturnNotFoundWhenUpdatingMissingOrderStatus() throws Exception {
+        mockMvc.perform(patch("/api/orders/{id}/status", 999)
+                        .header("Authorization", bearerToken())
+                        .contentType("application/json")
+                        .content("""
+                                {
+                                  "status": "EM_PREPARO"
+                                }
+                                """))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.message").value("Pedido não encontrado"));
     }
 
     private long createOrder(String customer) throws Exception {
